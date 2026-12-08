@@ -3,16 +3,16 @@
 Plugin Name: JPKCom Enable Argon2
 Plugin URI: https://github.com/JPKCom/jpkcom-argon2
 Description: Enables ARGON2ID for password hashes.
-Version: 2.0.11
+Version: 2.0.12
 Author: Jean Pierre Kolb <jpk@jpkc.com>
 Author URI: https://www.jpkc.com
 Contributors: JPKCom
 Tags: Security, Encryption, Password, WordPress, Argon2
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
 Network: true
-Stable tag: 2.0.11
+Stable tag: 2.0.12
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Update URI: https://github.com/JPKCom/jpkcom-argon2
@@ -31,7 +31,7 @@ if ( ! defined( constant_name: 'WPINC' ) ) {
  * @since 2.0.2
  */
 if ( ! defined( 'JPKCOM_ARGON2_VERSION' ) ) {
-    define( 'JPKCOM_ARGON2_VERSION', '2.0.11' );
+    define( 'JPKCOM_ARGON2_VERSION', '2.0.12' );
 }
 
 
