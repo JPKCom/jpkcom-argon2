@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom Enable Argon2  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-argon2  
 **Description:** Enables ARGON2ID for password hashes.  
-**Version:** 2.0.12  
+**Version:** 2.0.13  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com  
 **Contributors:** JPKCom  
@@ -12,7 +12,7 @@
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
 **Network:** true  
-**Stable tag:** 2.0.12  
+**Stable tag:** 2.0.13  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Update URI:** https://github.com/JPKCom/jpkcom-argon2
@@ -25,6 +25,20 @@ Enables ARGON2ID for password hashes.
 Enables ARGON2ID for password hashes.
 
 For more details visit: https://make.wordpress.org/core/2025/02/17/wordpress-6-8-will-use-bcrypt-for-password-hashing/
+
+
+Existing password hashes are converted one by one, at each user's next successful login.
+
+
+### Requirements
+
+PHP must support Argon2id. bcrypt is the only algorithm every PHP build has, whatever its version. To check, run this with the PHP of your **web server** (the one on the command line can be a different build):
+
+```php
+var_dump( defined( 'PASSWORD_ARGON2ID' ) && in_array( PASSWORD_ARGON2ID, password_algos(), true ) );
+```
+
+If Argon2id is missing, the plugin has no effect: WordPress keeps its own password hashing (bcrypt by default), and a warning appears on the Dashboard and the Plugins screen.
 
 
 ### Documentation
@@ -40,7 +54,29 @@ For more details visit: https://make.wordpress.org/core/2025/02/17/wordpress-6-8
 3. Click 'Activate' to use the plugin right away.
 
 
+## FAQ
+
+### Users cannot log in after a server move or a PHP change
+
+PHP without Argon2id cannot verify Argon2id hashes, so WordPress reports a wrong password even though it is correct. This plugin cannot change that. Either enable Argon2id in PHP again, or have the affected users reset their password with "Lost your password?"; the new hash then uses bcrypt. With WP-CLI:
+
+```bash
+wp user update <user> --user_pass='<new password>' --skip-plugins=jpkcom-argon2
+```
+
+`--skip-plugins` matters if the PHP on the command line supports Argon2id and the PHP of the web server does not: without it, WP-CLI stores another hash the website cannot verify.
+
+### What happens when I deactivate the plugin?
+
+Nobody is locked out as long as PHP supports Argon2id: WordPress still verifies the Argon2id hashes and converts each one back to bcrypt at the user's next successful login.
+
+
 ## Changelog
+
+### 2.0.13
+* Fixed: on a PHP build without Argon2id every login with the correct password ended in a fatal error (HTTP 500), because the plugin used the constant `PASSWORD_ARGON2ID` without checking for it. The plugin now leaves WordPress' own algorithm in place there
+* Added: a warning on the Dashboard and the Plugins screen (also in the network admin) if PHP does not support Argon2id
+* Docs: requirements, and how to recover when a server move leaves Argon2id hashes PHP cannot verify
 
 ### 2.0.12
 * Fixed: a JPKCom plugin installed as a Git worktree or submodule, where `.git` is a file rather than a folder, is now recognised as a version-control checkout and is no longer offered the release package, which would have replaced the working tree. WordPress 7.2's own automatic updater checks the same way (updater 1.5.1)

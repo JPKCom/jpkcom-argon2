@@ -261,6 +261,16 @@ Search.appendIndex(
             "summary": "",
             "url": "namespaces/default.html#constant_JPKCOM_ARGON2_VERSION"
         },                {
+            "fqsen": "\\jpkcom_argon2_is_supported\u0028\u0029",
+            "name": "jpkcom_argon2_is_supported",
+            "summary": "Whether\u0020this\u0020PHP\u0020build\u0020can\u0020create\u0020and\u0020verify\u0020Argon2id\u0020hashes.",
+            "url": "namespaces/default.html#function_jpkcom_argon2_is_supported"
+        },                {
+            "fqsen": "\\jpkcom_argon2_unsupported_notice\u0028\u0029",
+            "name": "jpkcom_argon2_unsupported_notice",
+            "summary": "Warn\u0020on\u0020the\u0020Dashboard\u0020and\u0020Plugins\u0020screens\u0020if\u0020PHP\u0020does\u0020not\u0020support\u0020Argon2id.",
+            "url": "namespaces/default.html#function_jpkcom_argon2_unsupported_notice"
+        },                {
             "fqsen": "\\",
             "name": "\\",
             "summary": "",

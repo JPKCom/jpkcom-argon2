@@ -1,6 +1,18 @@
 <p>Enables ARGON2ID for password hashes.</p>
 <p>For more details visit:
 https://make.wordpress.org/core/2025/02/17/wordpress-6-8-will-use-bcrypt-for-password-hashing/</p>
+<p>Existing password hashes are converted one by one, at each user’s
+next successful login.</p>
+<h3 id="requirements">Requirements</h3>
+<p>PHP must support Argon2id. bcrypt is the only algorithm every PHP
+build has, whatever its version. To check, run this with the PHP of your
+<strong>web server</strong> (the one on the command line can be a
+different build):</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">var_dump</span>( <span class="fu">defined</span>( <span class="st">&#39;PASSWORD_ARGON2ID&#39;</span> ) <span class="op">&amp;&amp;</span> <span class="fu">in_array</span>( <span class="cn">PASSWORD_ARGON2ID</span><span class="ot">,</span> password_algos()<span class="ot">,</span> <span class="kw">true</span> ) )<span class="ot">;</span></span></code></pre></div>
+<p>If Argon2id is missing, the plugin has no effect: WordPress keeps its
+own password hashing (bcrypt by default), and a warning appears on the
+Dashboard and the Plugins screen.</p>
 <h3 id="documentation">Documentation</h3>
 <p><strong>API Documentation:</strong> Complete PHPDoc-generated API
 documentation is available at: <a

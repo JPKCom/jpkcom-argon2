@@ -1,1 +1,17 @@
-
+<h3 id="users-cannot-log-in-after-a-server-move-or-a-php-change">Users
+cannot log in after a server move or a PHP change</h3>
+<p>PHP without Argon2id cannot verify Argon2id hashes, so WordPress
+reports a wrong password even though it is correct. This plugin cannot
+change that. Either enable Argon2id in PHP again, or have the affected
+users reset their password with “Lost your password?”; the new hash then
+uses bcrypt. With WP-CLI:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">wp</span> user update <span class="op">&lt;</span>user<span class="op">&gt;</span> --user_pass=<span class="st">&#39;&lt;new password&gt;&#39;</span> <span class="at">--skip-plugins</span><span class="op">=</span>jpkcom-argon2</span></code></pre></div>
+<p><code>--skip-plugins</code> matters if the PHP on the command line
+supports Argon2id and the PHP of the web server does not: without it,
+WP-CLI stores another hash the website cannot verify.</p>
+<h3 id="what-happens-when-i-deactivate-the-plugin">What happens when I
+deactivate the plugin?</h3>
+<p>Nobody is locked out as long as PHP supports Argon2id: WordPress
+still verifies the Argon2id hashes and converts each one back to bcrypt
+at the user’s next successful login.</p>
