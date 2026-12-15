@@ -3,7 +3,7 @@
 Plugin Name: JPKCom Enable Argon2
 Plugin URI: https://github.com/JPKCom/jpkcom-argon2
 Description: Enables ARGON2ID for password hashes.
-Version: 2.0.12
+Version: 2.0.13
 Author: Jean Pierre Kolb <jpk@jpkc.com>
 Author URI: https://www.jpkc.com
 Contributors: JPKCom
@@ -12,7 +12,7 @@ Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.3
 Network: true
-Stable tag: 2.0.12
+Stable tag: 2.0.13
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Update URI: https://github.com/JPKCom/jpkcom-argon2
@@ -31,7 +31,7 @@ if ( ! defined( constant_name: 'WPINC' ) ) {
  * @since 2.0.2
  */
 if ( ! defined( 'JPKCOM_ARGON2_VERSION' ) ) {
-    define( 'JPKCOM_ARGON2_VERSION', '2.0.12' );
+    define( 'JPKCOM_ARGON2_VERSION', '2.0.13' );
 }
 
 
@@ -61,10 +61,55 @@ add_action( 'init', static function (): void {
 }, 5 );
 
 /**
- * Force the WordPress password hashing algorithm to Argon2id.
+ * Whether this PHP build can create and verify Argon2id hashes.
+ *
+ * The constant alone is not enough: password_algos() lists the algorithms that
+ * are really registered. bcrypt is the only one every PHP build has.
+ *
+ * @since 2.0.13
+ *
+ * @return bool True if Argon2id is available.
+ */
+function jpkcom_argon2_is_supported(): bool {
+    return defined( 'PASSWORD_ARGON2ID' ) && in_array( PASSWORD_ARGON2ID, password_algos(), true );
+}
+
+/**
+ * Set the WordPress password hashing algorithm to Argon2id.
+ *
+ * Without Argon2id in PHP the algorithm is passed through unchanged. Core applies
+ * this filter on every successful login (wp_password_needs_rehash()), so an
+ * undefined constant here would turn each of them into a fatal error.
  *
  * @since 1.0.0
+ * @since 2.0.13 Passes the algorithm through if PHP does not support Argon2id.
  *
- * @return string The PASSWORD_ARGON2ID algorithm identifier.
+ * @param mixed $algorithm The algorithm chosen so far (core: PASSWORD_BCRYPT).
+ *
+ * @return mixed PASSWORD_ARGON2ID, or the unchanged algorithm.
  */
-add_filter( 'wp_hash_password_algorithm', fn(): string => PASSWORD_ARGON2ID );
+add_filter( 'wp_hash_password_algorithm', static fn( mixed $algorithm ): mixed => jpkcom_argon2_is_supported() ? PASSWORD_ARGON2ID : $algorithm );
+
+/**
+ * Warn on the Dashboard and Plugins screens if PHP does not support Argon2id.
+ *
+ * @since 2.0.13
+ *
+ * @return void
+ */
+function jpkcom_argon2_unsupported_notice(): void {
+    if ( jpkcom_argon2_is_supported() || ! current_user_can( 'activate_plugins' ) ) {
+        return;
+    }
+
+    if ( ! in_array( get_current_screen()?->id, [ 'dashboard', 'plugins', 'dashboard-network', 'plugins-network' ], true ) ) {
+        return;
+    }
+
+    wp_admin_notice(
+        '<strong>JPKCom Enable Argon2:</strong> PHP on this server does not support Argon2id. The plugin therefore has no effect, and WordPress keeps its own password hashing (bcrypt by default). Passwords that are already stored as Argon2id hashes cannot be checked here: those users have to reset their password.',
+        [ 'type' => 'warning' ]
+    );
+}
+add_action( 'admin_notices', 'jpkcom_argon2_unsupported_notice' );
+add_action( 'network_admin_notices', 'jpkcom_argon2_unsupported_notice' );

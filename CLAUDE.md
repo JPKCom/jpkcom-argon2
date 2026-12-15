@@ -2,7 +2,7 @@
 
 ## Plugin Overview
 
-Switches WordPress password hashing to **Argon2id** by filtering `wp_hash_password_algorithm` to return `PASSWORD_ARGON2ID`. New and re-saved password hashes use Argon2id (requires a PHP build with libargon2 / `PASSWORD_ARGON2ID` support).
+Switches WordPress password hashing to **Argon2id** by filtering `wp_hash_password_algorithm` to return `PASSWORD_ARGON2ID`. New and re-saved password hashes use Argon2id if the PHP build supports it; otherwise the plugin leaves the algorithm alone and warns in wp-admin.
 
 - **Text Domain:** none declared (defaults to slug `jpkcom-argon2`)
 - **Min PHP:** 8.3 | **Min WP:** 6.9
@@ -18,10 +18,16 @@ Main file (jpkcom-argon2.php)
 ├── Plugin header (Network: true)
 ├── JPKCOM_ARGON2_VERSION constant
 ├── init @ priority 5: boot JPKComGitPluginUpdater
-└── add_filter wp_hash_password_algorithm → fn(): string => PASSWORD_ARGON2ID
+├── jpkcom_argon2_is_supported(): constant defined AND listed in password_algos()
+├── add_filter wp_hash_password_algorithm → PASSWORD_ARGON2ID, or the incoming algorithm if unsupported
+└── admin_notices / network_admin_notices → jpkcom_argon2_unsupported_notice()
 ```
 
-Intentionally minimal: a single one-line filter plus the shared updater bootstrap. WordPress falls back to its default algorithm automatically if Argon2id is unavailable, but on PHP 8.3 it is expected to be present.
+Intentionally minimal: one filter, one support check, one notice, plus the shared updater bootstrap.
+
+**WordPress does not fall back on its own.** bcrypt is the only algorithm every PHP build has; Argon2id is optional in every PHP version: it comes from libargon2 (compiled in), the sodium extension (if loaded) or, since PHP 8.4, OpenSSL 3.2+ (`--with-openssl-argon2`). Core applies `wp_hash_password_algorithm` in `wp_hash_password()` and, on every successful login, in `wp_password_needs_rehash()`. Up to 2.0.12 the callback used the constant unchecked, so on a PHP build without Argon2id every correct login ended in a fatal error (HTTP 500), while a wrong password still got the normal error message. Never reference `PASSWORD_ARGON2ID` outside `jpkcom_argon2_is_supported()`'s guard.
+
+Passing the algorithm through cannot help accounts that already have an Argon2id hash: PHP without Argon2id cannot verify it, so those users have to reset their password. The notice says so.
 
 ---
 
@@ -41,6 +47,9 @@ jpkcom-argon2/
 ├── includes/
 │   └── class-plugin-updater.php  ← GitHub auto-updater (namespace: JPKComArgon2GitUpdate)
 ├── .github/workflows/release.yml ← Build ZIP, manifest, PHPDoc, deploy to gh-pages (on tag push)
+├── tests/
+│   ├── test-algorithm.php        ← Filter and notice with and without Argon2id (red against 2.0.12)
+│   └── test-updater-family.php   ← Shared updater suite, identical in every JPKCom plugin
 ├── phpdoc.xml                    ← phpDocumentor config
 ├── README.md                     ← Public readme (source for the WP plugin modal)
 ├── CLAUDE.md                     ← This file
@@ -82,7 +91,7 @@ Triggered by **pushing a `v*` tag**; the workflow creates the GitHub release aut
 ## Security Checklist
 
 - `declare(strict_types=1)` in every PHP file
-- Single typed filter callback (`fn(): string`)
+- The algorithm filter returns `PASSWORD_ARGON2ID` only if `password_algos()` lists it, otherwise the incoming value unchanged
 - Updater: SHA256 verification + URL validation (audited separately)
 
 ---
