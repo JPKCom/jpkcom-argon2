@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom Enable Argon2  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-argon2  
 **Description:** Enables ARGON2ID for password hashes.  
-**Version:** 2.0.13  
+**Version:** 2.0.14  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com  
 **Contributors:** JPKCom  
@@ -12,7 +12,7 @@
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
 **Network:** true  
-**Stable tag:** 2.0.13  
+**Stable tag:** 2.0.14  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Update URI:** https://github.com/JPKCom/jpkcom-argon2
@@ -103,7 +103,7 @@ Nobody is locked out as long as PHP supports Argon2id: WordPress still verifies 
 
 ## Changelog
 
-### 2.0.14 (unreleased)
+### 2.0.14
 * Fixed: a password saved with a space at the beginning or the end could never be used to log in. WordPress removes such spaces at every login, but when saving only for its own algorithm bcrypt, not for Argon2id. Registration forms of other plugins, the REST API and WP-CLI were affected; the profile and the reset screen of WordPress were not. The plugin now provides a `wp_hash_password()` that removes them for Argon2id as well. If another plugin brings its own version of this function, that one is used, as before
 * Note: passwords that were saved with such a space by an older version stay unusable, since a hash cannot be corrected. The users concerned have to reset their password once
 * Docs: how much memory a login takes with Argon2id, why `memory_limit` does not cover it, and how to reduce it
