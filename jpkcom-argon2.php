@@ -91,6 +91,46 @@ function jpkcom_argon2_is_supported(): bool {
 add_filter( 'wp_hash_password_algorithm', static fn( mixed $algorithm ): mixed => jpkcom_argon2_is_supported() ? PASSWORD_ARGON2ID : $algorithm );
 
 /**
+ * Provide a wp_hash_password() that trims the password for Argon2id as well.
+ *
+ * Core trims it only for bcrypt, but at every login; see
+ * includes/wp-hash-password.php.
+ *
+ * Runs after the last active plugin, right before WordPress loads its own version.
+ * Another plugin may bring a function of its own, usually together with a matching
+ * wp_check_password(). If this one took its place, every password saved from then
+ * on would be refused at login.
+ *
+ * @since 2.0.14
+ *
+ * @param mixed $plugin Full path of the plugin that has just been loaded, or
+ *                      an empty string on `muplugins_loaded`.
+ *
+ * @return void
+ */
+function jpkcom_argon2_provide_hash_function( mixed $plugin = '' ): void {
+    // Core reads the list once, before it loads the first plugin.
+    static $plugins = null;
+
+    if ( '' === $plugin ) {
+        // Active for the network or as a must-use plugin, and no others follow.
+        $is_last = [] === wp_get_active_and_valid_plugins();
+    } else {
+        $plugins ??= wp_get_active_and_valid_plugins();
+        $is_last   = end( $plugins ) === $plugin;
+    }
+
+    // The file may be gone for a moment while the plugin is being updated.
+    $file = __DIR__ . '/includes/wp-hash-password.php';
+
+    if ( $is_last && jpkcom_argon2_is_supported() && is_file( $file ) ) {
+        require_once $file;
+    }
+}
+add_action( 'muplugins_loaded', 'jpkcom_argon2_provide_hash_function' );
+add_action( 'plugin_loaded', 'jpkcom_argon2_provide_hash_function', PHP_INT_MAX );
+
+/**
  * Warn on the Dashboard and Plugins screens if PHP does not support Argon2id.
  *
  * @since 2.0.13
