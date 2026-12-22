@@ -120,7 +120,7 @@
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="namespaces/default.html#constant_JPKCOM_ARGON2_VERSION">JPKCOM_ARGON2_VERSION</a>
     <span>
-        &nbsp;: mixed&nbsp;= &#039;2.0.13&#039;                            </span>
+        &nbsp;: mixed&nbsp;= &#039;2.0.14&#039;                            </span>
 </dt>
 
     </dl>
@@ -135,11 +135,25 @@
 </h4>
 <dl class="phpdocumentor-table-of-contents">
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_wp_hash_password">wp_hash_password()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Creates a hash of a plain text password.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_argon2_is_supported">jpkcom_argon2_is_supported()</a>
     <span>
                                 &nbsp;: bool    </span>
 </dt>
 <dd>Whether this PHP build can create and verify Argon2id hashes.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_argon2_provide_hash_function">jpkcom_argon2_provide_hash_function()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Provide a wp_hash_password() that trims the password for Argon2id as well.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_argon2_unsupported_notice">jpkcom_argon2_unsupported_notice()</a>
@@ -177,7 +191,7 @@
     <span class="phpdocumentor-signature__visibility">public</span>
         <span class="phpdocumentor-signature__type">mixed</span>
     <span class="phpdocumentor-signature__name">JPKCOM_ARGON2_VERSION</span>
-    = <span class="phpdocumentor-signature__default-value">&#039;2.0.13&#039;</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;2.0.14&#039;</span>
 </code>
 
 
@@ -195,6 +209,83 @@
             <a href="packages/JPKComArgon2.html#functions" class="headerlink"><i class="fas fa-link"></i></a>
 
         </h3>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_wp_hash_password">
+        wp_hash_password()
+        <a href="namespaces/default.html#function_wp_hash_password" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/wp-hash-password.php"><a href="files/includes-wp-hash-password.html"><abbr title="includes/wp-hash-password.php">wp-hash-password.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">38</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Creates a hash of a plain text password.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">wp_hash_password</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$password</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$password</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Plain text user password to hash.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_wp_hash_password_tags">
+        Tags
+        <a href="namespaces/default.html#function_wp_hash_password_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">2.0.14</span>
+                                                                                                        
+                                    </dd>
+                                <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">global</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                                                                                            <section class="phpdocumentor-description"><p>PasswordHash $wp_hasher phpass object.</p>
+</section>
+
+                                    </dd>
+                                <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">throws</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                                                <span class="phpdocumentor-tag-link"><abbr title="\TypeError">TypeError</abbr></span>
+                                                                                        <section class="phpdocumentor-description"><p>If the password is an array, as in core.</p>
+</section>
+
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The hash string of the password.</p>
+</section>
+
+            </section>
+
+</article>
                     <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_argon2_is_supported">
         jpkcom_argon2_is_supported()
@@ -247,6 +338,66 @@ are really registered. bcrypt is the only one every PHP build has.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_argon2_provide_hash_function">
+        jpkcom_argon2_provide_hash_function()
+        <a href="namespaces/default.html#function_jpkcom_argon2_provide_hash_function" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-argon2.php"><a href="files/jpkcom-argon2.html">jpkcom-argon2.php</a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">111</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Provide a wp_hash_password() that trims the password for Argon2id as well.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_argon2_provide_hash_function</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$plugin</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">''</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>Core trims it only for bcrypt, but at every login; see
+includes/wp-hash-password.php.</p>
+<p>Runs after the last active plugin, right before WordPress loads its own version.
+Another plugin may bring a function of its own, usually together with a matching
+wp_check_password(). If this one took its place, every password saved from then
+on would be refused at login.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$plugin</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">''</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Full path of the plugin that has just been loaded, or
+an empty string on <code class="prettyprint">muplugins_loaded</code>.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_argon2_provide_hash_function_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_argon2_provide_hash_function_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">2.0.14</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_argon2_unsupported_notice">
         jpkcom_argon2_unsupported_notice()
         <a href="namespaces/default.html#function_jpkcom_argon2_unsupported_notice" class="headerlink"><i class="fas fa-link"></i></a>
@@ -255,7 +406,7 @@ are really registered. bcrypt is the only one every PHP build has.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-argon2.php"><a href="files/jpkcom-argon2.html">jpkcom-argon2.php</a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">100</span>
+    <span class="phpdocumentor-element-found-in__line">140</span>
 
     </aside>
 
@@ -316,7 +467,9 @@ are really registered. bcrypt is the only one every PHP build has.</p>
                 <li>
                     <ul class="phpdocumentor-list -clean">
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_argon2_is_supported">jpkcom_argon2_is_supported()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_argon2_provide_hash_function">jpkcom_argon2_provide_hash_function()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_argon2_unsupported_notice">jpkcom_argon2_unsupported_notice()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_wp_hash_password">wp_hash_password()</a></li>
                                             </ul>
                 </li>
                     </ul>

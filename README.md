@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom Enable Argon2  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-argon2  
 **Description:** Enables ARGON2ID for password hashes.  
-**Version:** 2.0.13  
+**Version:** 2.0.14  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com  
 **Contributors:** JPKCom  
@@ -12,7 +12,7 @@
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
 **Network:** true  
-**Stable tag:** 2.0.13  
+**Stable tag:** 2.0.14  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Update URI:** https://github.com/JPKCom/jpkcom-argon2
@@ -41,6 +41,28 @@ var_dump( defined( 'PASSWORD_ARGON2ID' ) && in_array( PASSWORD_ARGON2ID, passwor
 If Argon2id is missing, the plugin has no effect: WordPress keeps its own password hashing (bcrypt by default), and a warning appears on the Dashboard and the Plugins screen.
 
 
+### Memory per login
+
+With PHP's defaults, creating or checking one Argon2id hash takes 64 MB of memory. That is intended: it is what makes guessing expensive. But the memory is allocated outside PHP's own memory management, so **`memory_limit` neither counts nor limits it**, and it only exists for the fraction of a second in which the hash is calculated. bcrypt needs practically none.
+
+What matters is how many passwords are checked at the same moment. 30 parallel logins can take about 2 GB on top of what PHP needs anyway. Allow for that when you choose `pm.max_children`, above all in a container with a hard memory limit. Limiting login attempts, for example with [jpkcom-hide-login](https://github.com/JPKCom/jpkcom-hide-login), also limits this load.
+
+If the server cannot afford it, reduce the memory with WordPress' own filter, for example in a must-use plugin. These values are the minimum OWASP recommends (19 MB, 2 passes):
+
+```php
+add_filter( 'wp_hash_password_options', function ( $options, $algorithm ) {
+    if ( 'argon2id' === $algorithm ) {
+        $options['memory_cost'] = 19456; // KiB
+        $options['time_cost']   = 2;
+        $options['threads']     = 1;
+    }
+    return $options;
+}, 10, 2 );
+```
+
+Existing hashes follow at each user's next successful login. Until then, checking them takes as much memory as before.
+
+
 ### Documentation
 
 **API Documentation:** Complete PHPDoc-generated API documentation is available at:
@@ -55,6 +77,14 @@ If Argon2id is missing, the plugin has no effect: WordPress keeps its own passwo
 
 
 ## FAQ
+
+### A user cannot log in although the password is correct
+
+If the password was saved with a space (or another blank character) at the beginning or the end by version 2.0.13 or older, it cannot be used to log in: WordPress removes such spaces at the login, but the stored Argon2id hash contains them. This happened with passwords from registration forms of other plugins (WooCommerce, for example), the REST API and WP-CLI, not with those from the profile or the reset screen of WordPress.
+
+Since 2.0.14 the spaces are removed when a password is saved, too. **Hashes that are already stored cannot be repaired**, because nobody can tell from a hash whether the password contained a space. These users have to reset their password once with "Lost your password?", or you set a new one for them. The new password may be the old one.
+
+If another active plugin brings its own `wp_hash_password()`, or loads WordPress' `pluggable.php` before all plugins are loaded, that version is used instead and this plugin cannot remove the spaces.
 
 ### Users cannot log in after a server move or a PHP change
 
@@ -72,6 +102,14 @@ Nobody is locked out as long as PHP supports Argon2id: WordPress still verifies 
 
 
 ## Changelog
+
+### 2.0.14
+* Fixed: a password saved with a space at the beginning or the end could never be used to log in. WordPress removes such spaces at every login, but when saving only for its own algorithm bcrypt, not for Argon2id. Registration forms of other plugins, the REST API and WP-CLI were affected; the profile and the reset screen of WordPress were not. The plugin now provides a `wp_hash_password()` that removes them for Argon2id as well. If another plugin brings its own version of this function, that one is used, as before
+* Note: passwords that were saved with such a space by an older version stay unusable, since a hash cannot be corrected. The users concerned have to reset their password once
+* Docs: how much memory a login takes with Argon2id, why `memory_limit` does not cover it, and how to reduce it
+* Fixed: every JPKCom plugin looked up the address of the update server on every page view. That normally takes milliseconds, but while the name service (DNS) of the server did not answer, each plugin delayed every page by up to ten seconds. The lookup now only happens when updates are actually requested (updater 1.5.2)
+* Fixed: after a failed request to the update server, "View details" and a clicked update of a JPKCom plugin were refused for up to an hour with a message about a failed security verification, and `wp plugin update <plugin>` answered "already updated". All three now ask the server again, and say that the update information is not available if that is the reason; `wp plugin update <plugin>` then ends with an error (exit code 1) instead of success. The checksum check of every package is unchanged
+* Added: "Check again" on the Updates screen now also asks for new versions of the JPKCom plugins. Until now a new release could take up to 30 hours to appear there
 
 ### 2.0.13
 * Fixed: on a PHP build without Argon2id every login with the correct password ended in a fatal error (HTTP 500), because the plugin used the constant `PASSWORD_ARGON2ID` without checking for it. The plugin now leaves WordPress' own algorithm in place there

@@ -1,3 +1,22 @@
+<h3 id="a-user-cannot-log-in-although-the-password-is-correct">A user
+cannot log in although the password is correct</h3>
+<p>If the password was saved with a space (or another blank character)
+at the beginning or the end by version 2.0.13 or older, it cannot be
+used to log in: WordPress removes such spaces at the login, but the
+stored Argon2id hash contains them. This happened with passwords from
+registration forms of other plugins (WooCommerce, for example), the REST
+API and WP-CLI, not with those from the profile or the reset screen of
+WordPress.</p>
+<p>Since 2.0.14 the spaces are removed when a password is saved, too.
+<strong>Hashes that are already stored cannot be repaired</strong>,
+because nobody can tell from a hash whether the password contained a
+space. These users have to reset their password once with “Lost your
+password?”, or you set a new one for them. The new password may be the
+old one.</p>
+<p>If another active plugin brings its own
+<code>wp_hash_password()</code>, or loads WordPress’
+<code>pluggable.php</code> before all plugins are loaded, that version
+is used instead and this plugin cannot remove the spaces.</p>
 <h3 id="users-cannot-log-in-after-a-server-move-or-a-php-change">Users
 cannot log in after a server move or a PHP change</h3>
 <p>PHP without Argon2id cannot verify Argon2id hashes, so WordPress

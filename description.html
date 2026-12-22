@@ -13,6 +13,34 @@ class="sourceCode php"><code class="sourceCode php"><span id="cb1-1"><a href="#c
 <p>If Argon2id is missing, the plugin has no effect: WordPress keeps its
 own password hashing (bcrypt by default), and a warning appears on the
 Dashboard and the Plugins screen.</p>
+<h3 id="memory-per-login">Memory per login</h3>
+<p>With PHP’s defaults, creating or checking one Argon2id hash takes 64
+MB of memory. That is intended: it is what makes guessing expensive. But
+the memory is allocated outside PHP’s own memory management, so
+<strong><code>memory_limit</code> neither counts nor limits it</strong>,
+and it only exists for the fraction of a second in which the hash is
+calculated. bcrypt needs practically none.</p>
+<p>What matters is how many passwords are checked at the same moment. 30
+parallel logins can take about 2 GB on top of what PHP needs anyway.
+Allow for that when you choose <code>pm.max_children</code>, above all
+in a container with a hard memory limit. Limiting login attempts, for
+example with <a
+href="https://github.com/JPKCom/jpkcom-hide-login">jpkcom-hide-login</a>,
+also limits this load.</p>
+<p>If the server cannot afford it, reduce the memory with WordPress’ own
+filter, for example in a must-use plugin. These values are the minimum
+OWASP recommends (19 MB, 2 passes):</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;wp_hash_password_options&#39;</span><span class="ot">,</span> <span class="kw">function</span> ( <span class="va">$options</span><span class="ot">,</span> <span class="va">$algorithm</span> ) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> ( <span class="st">&#39;argon2id&#39;</span> <span class="op">===</span> <span class="va">$algorithm</span> ) {</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>        <span class="va">$options</span>[<span class="st">&#39;memory_cost&#39;</span>] <span class="op">=</span> <span class="dv">19456</span><span class="ot">;</span> <span class="co">// KiB</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">$options</span>[<span class="st">&#39;time_cost&#39;</span>]   <span class="op">=</span> <span class="dv">2</span><span class="ot">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">$options</span>[<span class="st">&#39;threads&#39;</span>]     <span class="op">=</span> <span class="dv">1</span><span class="ot">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$options</span><span class="ot">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>}<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">2</span> )<span class="ot">;</span></span></code></pre></div>
+<p>Existing hashes follow at each user’s next successful login. Until
+then, checking them takes as much memory as before.</p>
 <h3 id="documentation">Documentation</h3>
 <p><strong>API Documentation:</strong> Complete PHPDoc-generated API
 documentation is available at: <a
