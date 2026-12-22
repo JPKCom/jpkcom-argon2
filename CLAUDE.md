@@ -20,14 +20,24 @@ Main file (jpkcom-argon2.php)
 ├── init @ priority 5: boot JPKComGitPluginUpdater
 ├── jpkcom_argon2_is_supported(): constant defined AND listed in password_algos()
 ├── add_filter wp_hash_password_algorithm → PASSWORD_ARGON2ID, or the incoming algorithm if unsupported
+├── muplugins_loaded / plugin_loaded → jpkcom_argon2_provide_hash_function(): wp_hash_password() that trims
 └── admin_notices / network_admin_notices → jpkcom_argon2_unsupported_notice()
 ```
 
-Intentionally minimal: one filter, one support check, one notice, plus the shared updater bootstrap.
+Intentionally minimal: one filter, one support check, one replaced core function, one notice, plus the shared updater bootstrap.
 
 **WordPress does not fall back on its own.** bcrypt is the only algorithm every PHP build has; Argon2id is optional in every PHP version: it comes from libargon2 (compiled in), the sodium extension (if loaded) or, since PHP 8.4, OpenSSL 3.2+ (`--with-openssl-argon2`). Core applies `wp_hash_password_algorithm` in `wp_hash_password()` and, on every successful login, in `wp_password_needs_rehash()`. Up to 2.0.12 the callback used the constant unchecked, so on a PHP build without Argon2id every correct login ended in a fatal error (HTTP 500), while a wrong password still got the normal error message. Never reference `PASSWORD_ARGON2ID` outside `jpkcom_argon2_is_supported()`'s guard.
 
 Passing the algorithm through cannot help accounts that already have an Argon2id hash: PHP without Argon2id cannot verify it, so those users have to reset their password. The notice says so.
+
+**Why `wp_hash_password()` is replaced (2.0.14).** `wp_authenticate()` trims every password, but core's `wp_hash_password()` trims only for phpass and bcrypt. With Argon2id a password saved with an outer space (REST, `wp_create_user()`, `wp_set_password()`, WooCommerce's registration) never matched at the login. The cause is in core, but only a plugin like this one triggers it. `includes/wp-hash-password.php` is core's function with `trim()` in the branch for other algorithms. Hooks after saving would miss callers that write the hash themselves.
+
+- **It is defined after the last active plugin, not when this plugin loads.** Between the last `plugin_loaded` and `pluggable.php` core fires no other hook, hence the comparison with the end of the plugin list, and `muplugins_loaded` for a network without plugins on the site. A plugin that loads later may bring its own `wp_hash_password()` with a matching `wp_check_password()` (a pepper, for example). Taking its place would lock out everybody who saves a password from then on, which is far worse than the space.
+- **Limits, stated in the README:** whoever defines the function first wins. That includes a plugin that loads `wp-includes/pluggable.php` itself while plugins are loading; core's version then stays, with the old behaviour. Defining ours earlier would help there, but at the price above.
+- Stored hashes with outer spaces cannot be recognised or repaired; those users need a reset.
+- **The copy has to follow core.** For every new WordPress version run `WP_CORE=/path/to/wordpress php tests/test-hash-password.php`. It compares a checksum of core's function (the same in 6.9, 7.0 and 7.2); if it differs, carry the change over and update the checksum. CI has no WordPress and skips this check.
+
+**Memory:** an Argon2id hash takes 64 MB outside `memory_limit` with PHP's defaults. The README explains that to operators; the default stays, on purpose.
 
 ---
 
@@ -45,10 +55,12 @@ Passing the algorithm through cannot help accounts that already have an Argon2id
 jpkcom-argon2/
 ├── jpkcom-argon2.php             ← Main: header, constant, filter, updater bootstrap
 ├── includes/
+│   ├── wp-hash-password.php      ← Core's wp_hash_password(), trimming for every algorithm
 │   └── class-plugin-updater.php  ← GitHub auto-updater (namespace: JPKComArgon2GitUpdate)
 ├── .github/workflows/release.yml ← Build ZIP, manifest, PHPDoc, deploy to gh-pages (on tag push)
 ├── tests/
 │   ├── test-algorithm.php        ← Filter and notice with and without Argon2id (red against 2.0.12)
+│   ├── test-hash-password.php    ← Outer spaces, load order, foreign functions (red against 2.0.13)
 │   └── test-updater-family.php   ← Shared updater suite, identical in every JPKCom plugin
 ├── phpdoc.xml                    ← phpDocumentor config
 ├── README.md                     ← Public readme (source for the WP plugin modal)
@@ -99,5 +111,6 @@ Triggered by **pushing a `v*` tag**; the workflow creates the GitHub release aut
 ## Release Checklist
 
 1. Bump version in: header `Version:` + `Stable tag:`, `JPKCOM_ARGON2_VERSION`, `README.md`, `phpdoc.xml`
-2. Add a `### x.y.z` block to `## Changelog` in `README.md`
-3. Commit, tag `vx.y.z`, push the tag → the workflow builds and publishes everything
+2. New WordPress version? Run `tests/test-hash-password.php` with `WP_CORE` (see Architecture)
+3. Add a `### x.y.z` block to `## Changelog` in `README.md`
+4. Commit, tag `vx.y.z`, push the tag → the workflow builds and publishes everything
